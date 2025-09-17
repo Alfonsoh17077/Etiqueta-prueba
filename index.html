@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generador de Etiquetas</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <main class="layout">
+    <section class="controls">
+      <h1>Generador de Etiquetas</h1>
+      <form id="form">
+        <fieldset>
+          <legend>Tamaño de etiqueta</legend>
+          <div class="grid grid-3">
+            <label>Ancho (mm)
+              <input type="number" id="widthMm" value="50" min="10" step="1">
+            </label>
+            <label>Alto (mm)
+              <input type="number" id="heightMm" value="30" min="10" step="1">
+            </label>
+            <label>&nbsp;
+              <button type="button" id="preset15">Preset pote 1.5 oz</button>
+            </label>
+          </div>
+        </fieldset>
+        <div class="grid">
+          <label>Marca
+            <input type="text" id="brand" value="BONDIJA GOURMET">
+          </label>
+          <label>Producto
+            <input type="text" id="product" value="ALBÓNDIGAS RELLENAS DE PESTO">
+          </label>
+          <label>Claims (línea fina)
+            <input type="text" id="claims" value="Sin Frutos Secos">
+          </label>
+          <label>Peso neto
+            <input type="text" id="netWeight" value="180 g (3 piezas de 60 g c/u)">
+          </label>
+        </div>
+
+
+        <fieldset>
+          <legend>Información nutrimental (por porción)</legend>
+          <div class="nutri-grid-3">
+            <div class="row3">
+              <span>Nutriente</span><span>Cantidad</span><span>%VD</span>
+            </div>
+            <div class="row3"><input type="text" value="Energía (Calorías)" data-label="energyLabel"><input type="text" id="kcal" value="180 kcal"><input type="text" id="kcalPct" value="9%"></div>
+            <div class="row3"><input type="text" value="Grasas totales" data-label="fatLabel"><input type="text" id="fat" value="17 gramos"><input type="text" id="fatPct" value="26%"></div>
+            <div class="row3 indent"><input type="text" value="– Grasas saturadas" data-label="satLabel"><input type="text" id="satFat" value="5 gramos"><input type="text" id="satPct" value="25%"></div>
+            <div class="row3 indent"><input type="text" value="– Grasas trans" data-label="transLabel"><input type="text" id="transFat" value="0 gramos"><input type="text" id="transPct" value="—"></div>
+            <div class="row3"><input type="text" value="Carbohidratos totales" data-label="carbLabel"><input type="text" id="carbs" value="5 gramos"><input type="text" id="carbsPct" value="2%"></div>
+            <div class="row3 indent"><input type="text" value="– Azúcares" data-label="sugarLabel"><input type="text" id="sugar" value="2 gramos"><input type="text" id="sugarPct" value="—"></div>
+            <div class="row3"><input type="text" value="Fibra dietética" data-label="fiberLabel"><input type="text" id="fiber" value="1 gramo"><input type="text" id="fiberPct" value="4%">
+            </div>
+            <div class="row3"><input type="text" value="Proteínas" data-label="proteinLabel"><input type="text" id="protein" value="2 gramos"><input type="text" id="proteinPct" value="4%"></div>
+            <div class="row3"><input type="text" value="Sodio" data-label="sodiumLabel"><input type="text" id="sodium" value="500 mg"><input type="text" id="sodiumPct" value="21%"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Caducidad, precio y códigos</legend>
+          <div class="grid">
+            <label>Caducidad
+              <input type="date" id="expiry">
+            </label>
+            <label>Precio
+              <input type="text" id="price" value="89.00">
+            </label>
+            <label>Código de barras (13 dígitos EAN-13)
+              <input type="text" id="barcodeInput" value="1234567890128" maxlength="13">
+            </label>
+            <label>
+              <input type="checkbox" id="includePrice" checked> Incluir precio en el código
+            </label>
+            <label>URL para QR
+              <input type="text" id="qrUrl" value="https://www.instagram.com/saborealo_dips?igsh=ODZkODJ0YXFqMjFo&utm_source=qr">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Ingredientes</legend>
+          <textarea id="ingredients" rows="3">Carne magra de res, pan rallado, huevo, queso parmesano, pesto de albahaca, piñones, ajo y aceite de oliva.</textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>Logo</legend>
+          <div class="grid">
+            <label>Subir logo (opcional)
+              <input type="file" id="logo" accept="image/*">
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" id="printBtn">Imprimir etiqueta</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="preview">
+      <div id="label" class="label horizontal tidy" style="--label-w: 50mm; --label-h: 30mm;">
+        <div class="row">
+          <div class="col left">
+            <div class="label-header">
+              <img id="logoPreview" class="logo" alt="logo" />
+              <div class="brand">BONDIJA</div>
+              <div class="gourmet">GOURMET</div>
+            </div>
+            <div class="product" id="productPreview">ALBÓNDIGAS RELLENAS DE PESTO</div>
+            <div class="claims" id="claimsPreview">Sin Frutos Secos</div>
+            
+            <div class="net" id="netWeightPreview">180 g (3 piezas de 60 g c/u)</div>
+            <div class="batch small">
+              <div class="row-info"><strong>Caducidad:</strong> <span id="expiryPreview">—</span></div>
+              <div class="row-info"><strong>Precio:</strong> $<span id="pricePreview">89.00</span></div>
+            </div>
+            <div class="qr-under" id="qrContainerLeft"></div>
+          </div>
+          <div class="col right">
+            <div class="nutri">
+              <div class="nutri-title">INFORMACIÓN NUTRIMENTAL</div>
+              <div class="nutri-table-3">
+                <div class="h3"><span>NUTRIENTE</span><span>CANTIDAD</span><span>%VD</span></div>
+                <div><span id="energyLabelPreview">Energía (Calorías)</span><span id="kcalPreview">180 kcal</span><span id="kcalPctPreview">9%</span></div>
+                <div><span id="fatLabelPreview">Grasas totales</span><span id="fatPreview">17 gramos</span><span id="fatPctPreview">26%</span></div>
+                <div class="indent"><span id="satLabelPreview">– Grasas saturadas</span><span id="satFatPreview">5 gramos</span><span id="satPctPreview">25%</span></div>
+                <div class="indent"><span id="transLabelPreview">– Grasas trans</span><span id="transFatPreview">0 gramos</span><span id="transPctPreview">—</span></div>
+                <div><span id="carbLabelPreview">Carbohidratos totales</span><span id="carbsPreview">5 gramos</span><span id="carbsPctPreview">2%</span></div>
+                <div class="indent"><span id="sugarLabelPreview">– Azúcares</span><span id="sugarPreview">2 gramos</span><span id="sugarPctPreview">—</span></div>
+                <div><span id="fiberLabelPreview">Fibra dietética</span><span id="fiberPreview">1 gramo</span><span id="fiberPctPreview">4%</span></div>
+                <div><span id="proteinLabelPreview">Proteínas</span><span id="proteinPreview">2 gramos</span><span id="proteinPctPreview">4%</span></div>
+                <div><span id="sodiumLabelPreview">Sodio</span><span id="sodiumPreview">500 mg</span><span id="sodiumPctPreview">21%</span></div>
+              </div>
+            </div>
+            <div class="barcode-block smallbar"><svg id="barcode"></svg></div>
+            <div class="ingredients small">
+              <div class="ingredients-title">INGREDIENTES:</div>
+              <div id="ingredientsPreview">Carne magra de res, pan rallado, huevo, queso parmesano, pesto de albahaca, piñones, ajo y aceite de oliva.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+
