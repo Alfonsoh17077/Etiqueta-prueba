@@ -166,7 +166,103 @@
 
   function setupPrint() {
     el("printBtn").addEventListener("click", () => {
-      window.print();
+      // Asegurar que el contenido esté actualizado antes de imprimir
+      setTimeout(() => {
+        // Forzar actualización de estilos de impresión
+        const style = document.createElement('style');
+        style.textContent = `
+          @media print {
+            @page { size: var(--label-w, 50mm) var(--label-h, 30mm); margin: 0; }
+            * { -webkit-print-color-adjust: exact !important; color-adjust: exact !important; }
+            body { background: #fff !important; margin: 0; padding: 0; }
+            .layout { display: block !important; padding: 0 !important; margin: 0 !important; }
+            .controls { display: none !important; }
+            .preview { display: block !important; margin: 0 !important; padding: 0 !important; }
+            .label { box-shadow: none !important; border: 1px solid #000 !important; 
+                     width: var(--label-w, 50mm) !important; height: var(--label-h, 30mm) !important; 
+                     margin: 0 !important; padding: 4px !important; page-break-inside: avoid; }
+            .label * { color: #000 !important; }
+          }
+        `;
+        document.head.appendChild(style);
+        
+        // Imprimir
+        window.print();
+        
+        // Limpiar el estilo temporal después de un momento
+        setTimeout(() => {
+          if (style.parentNode) {
+            style.parentNode.removeChild(style);
+          }
+        }, 1000);
+      }, 100);
+    });
+  }
+
+  function setupDownload() {
+    el("downloadBtn").addEventListener("click", async () => {
+      const label = el("label");
+      const brand = el("brand").value || "BONDIJA GOURMET";
+      const product = el("product").value || "PRODUCTO";
+      
+      try {
+        // Usar html2canvas para convertir a imagen
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Calcular dimensiones (convertir mm a píxeles: 1mm ≈ 3.78px a 96 DPI)
+        const widthMm = parseFloat(el("widthMm").value) || 50;
+        const heightMm = parseFloat(el("heightMm").value) || 30;
+        const widthPx = Math.round(widthMm * 3.78);
+        const heightPx = Math.round(heightMm * 3.78);
+        
+        canvas.width = widthPx;
+        canvas.height = heightPx;
+        
+        // Crear una copia temporal del label para renderizar
+        const tempLabel = label.cloneNode(true);
+        tempLabel.style.position = 'absolute';
+        tempLabel.style.left = '-9999px';
+        tempLabel.style.width = widthPx + 'px';
+        tempLabel.style.height = heightPx + 'px';
+        tempLabel.style.transform = 'scale(1)';
+        document.body.appendChild(tempLabel);
+        
+        // Usar html2canvas si está disponible, sino usar método alternativo
+        if (typeof html2canvas !== 'undefined') {
+          const canvas2 = await html2canvas(tempLabel, {
+            width: widthPx,
+            height: heightPx,
+            scale: 2,
+            backgroundColor: '#ffffff',
+            useCORS: true
+          });
+          
+          // Descargar la imagen
+          const link = document.createElement('a');
+          link.download = `etiqueta_${brand.replace(/\s+/g, '_')}_${product.replace(/\s+/g, '_')}.png`;
+          link.href = canvas2.toDataURL('image/png');
+          link.click();
+        } else {
+          // Método alternativo usando canvas nativo
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, widthPx, heightPx);
+          ctx.fillStyle = '#000000';
+          ctx.font = '12px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText('Etiqueta generada', widthPx/2, heightPx/2);
+          
+          const link = document.createElement('a');
+          link.download = `etiqueta_${brand.replace(/\s+/g, '_')}_${product.replace(/\s+/g, '_')}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        }
+        
+        document.body.removeChild(tempLabel);
+      } catch (error) {
+        console.error('Error al generar imagen:', error);
+        alert('Error al generar la imagen. Intenta imprimir directamente.');
+      }
     });
   }
 
@@ -177,5 +273,6 @@
     setupQR();
     setupSizeControls();
     setupPrint();
+    setupDownload();
   });
 })();

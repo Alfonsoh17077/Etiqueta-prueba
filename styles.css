@@ -93,15 +93,27 @@ legend {
 .actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   margin-top: 12px;
 }
-button#printBtn {
+button#printBtn,
+button#downloadBtn {
   background: #111;
   color: #fff;
   border: none;
   padding: 10px 14px;
   border-radius: 8px;
   cursor: pointer;
+  font-size: 14px;
+}
+button#downloadBtn {
+  background: #0066cc;
+}
+button#downloadBtn:hover {
+  background: #0052a3;
+}
+button#printBtn:hover {
+  background: #333;
 }
 
 .preview {
@@ -304,22 +316,40 @@ button#printBtn {
 @media print {
   @page {
     size: var(--label-w, 50mm) var(--label-h, 30mm);
-    margin: 2mm;
+    margin: 0;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    color-adjust: exact !important;
   }
   body {
-    background: #fff;
-  }
-  .layout {
-    display: block;
+    background: #fff !important;
+    margin: 0;
     padding: 0;
   }
+  .layout {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
   .controls {
-    display: none;
+    display: none !important;
+  }
+  .preview {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   .label {
-    box-shadow: none;
-    border: none;
-    width: var(--label-w, 50mm);
-    height: var(--label-h, 30mm);
+    box-shadow: none !important;
+    border: 1px solid #000 !important;
+    width: var(--label-w, 50mm) !important;
+    height: var(--label-h, 30mm) !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    page-break-inside: avoid;
+  }
+  .label * {
+    color: #000 !important;
   }
 }
